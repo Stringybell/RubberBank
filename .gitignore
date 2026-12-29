@@ -1,6 +1,6 @@
 *.db
 Data/
-# .NET build output (covers both root and RubberBank/ bin & obj)
+
 bin/
 obj/
 
@@ -8,12 +8,11 @@ obj/
 RubberBank/Data/
 *.db
 
-# Local secrets & dev settings
+
 appsettings.Development.json
 .env
 *.local
 
-# JetBrains Rider & macOS
 .idea/
 *.sln.iml
 .DS_Store
