@@ -1,17 +1,29 @@
 namespace RubberBank;
-using RubberBank.inout;
-public class Worker(ILogger<Worker> logger) : BackgroundService
+
+using RubberBank.Services;
+using Telegram.Bot;
+using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
+
+public class Worker(
+    ILogger<Worker> logger,
+    IConfiguration configuration,
+    TelegramMessageHandler messageHandler) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        while (!stoppingToken.IsCancellationRequested)
-        {
-            if (logger.IsEnabled(LogLevel.Information))
-            {
-                logger.LogInformation("Worker running at: {time}", DateTimeOffset.Now);
-            }
+        var token = configuration["RubberBankBotAPI"] ?? throw new InvalidOperationException("Token is required");
 
-            await Task.Delay(1000, stoppingToken);
-        }
+        var bot = new TelegramBotClient(token, cancellationToken: stoppingToken);
+        var me = await bot.GetMe(stoppingToken);
+
+        bot.OnMessage += async (Message msg, UpdateType type) =>
+        {
+            await messageHandler.HandleAsync(bot, msg, type, stoppingToken);
+        };
+
+        logger.LogInformation("@{username} is running...", me.Username);
+
+        await Task.Delay(Timeout.Infinite, stoppingToken);
     }
 }

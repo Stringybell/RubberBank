@@ -1,9 +1,11 @@
 {
   "version": 2,
-  "dgSpecHash": "2OwutPpfK8Y=",
+  "dgSpecHash": "of9gMn+hvxw=",
   "success": true,
   "projectFilePath": "/Users/christianmartinpileri/RiderProjects/RubberBank/RubberBank/RubberBank.csproj",
   "expectedPackageFiles": [
+    "/Users/christianmartinpileri/.nuget/packages/microsoft.data.sqlite/11.0.1/microsoft.data.sqlite.11.0.1.nupkg.sha512",
+    "/Users/christianmartinpileri/.nuget/packages/microsoft.data.sqlite.core/11.0.1/microsoft.data.sqlite.core.11.0.1.nupkg.sha512",
     "/Users/christianmartinpileri/.nuget/packages/microsoft.extensions.configuration/10.0.11/microsoft.extensions.configuration.10.0.11.nupkg.sha512",
     "/Users/christianmartinpileri/.nuget/packages/microsoft.extensions.configuration.abstractions/10.0.11/microsoft.extensions.configuration.abstractions.10.0.11.nupkg.sha512",
     "/Users/christianmartinpileri/.nuget/packages/microsoft.extensions.configuration.binder/10.0.11/microsoft.extensions.configuration.binder.10.0.11.nupkg.sha512",
@@ -31,7 +33,13 @@
     "/Users/christianmartinpileri/.nuget/packages/microsoft.extensions.options/10.0.11/microsoft.extensions.options.10.0.11.nupkg.sha512",
     "/Users/christianmartinpileri/.nuget/packages/microsoft.extensions.options.configurationextensions/10.0.11/microsoft.extensions.options.configurationextensions.10.0.11.nupkg.sha512",
     "/Users/christianmartinpileri/.nuget/packages/microsoft.extensions.primitives/10.0.11/microsoft.extensions.primitives.10.0.11.nupkg.sha512",
-    "/Users/christianmartinpileri/.nuget/packages/system.diagnostics.eventlog/10.0.11/system.diagnostics.eventlog.10.0.11.nupkg.sha512"
+    "/Users/christianmartinpileri/.nuget/packages/sqlite/3.53.4/sqlite.3.53.4.nupkg.sha512",
+    "/Users/christianmartinpileri/.nuget/packages/sqlitepclraw.bundle_e_sqlite3/3.0.5/sqlitepclraw.bundle_e_sqlite3.3.0.5.nupkg.sha512",
+    "/Users/christianmartinpileri/.nuget/packages/sqlitepclraw.config.e_sqlite3/3.0.5/sqlitepclraw.config.e_sqlite3.3.0.5.nupkg.sha512",
+    "/Users/christianmartinpileri/.nuget/packages/sqlitepclraw.core/3.0.5/sqlitepclraw.core.3.0.5.nupkg.sha512",
+    "/Users/christianmartinpileri/.nuget/packages/sqlitepclraw.provider.e_sqlite3/3.0.5/sqlitepclraw.provider.e_sqlite3.3.0.5.nupkg.sha512",
+    "/Users/christianmartinpileri/.nuget/packages/system.diagnostics.eventlog/10.0.11/system.diagnostics.eventlog.10.0.11.nupkg.sha512",
+    "/Users/christianmartinpileri/.nuget/packages/telegram.bot/22.10.5.2/telegram.bot.22.10.5.2.nupkg.sha512"
   ],
   "logs": []
 }

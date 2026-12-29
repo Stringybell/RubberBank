@@ -1,6 +1,10 @@
 using RubberBank;
+using RubberBank.Services;
 
 var builder = Host.CreateApplicationBuilder(args);
+
+builder.Services.AddSingleton<RubberBankDatabaseHandler>();
+builder.Services.AddSingleton<TelegramMessageHandler>();
 builder.Services.AddHostedService<Worker>();
 
 var host = builder.Build();

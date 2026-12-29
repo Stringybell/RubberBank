@@ -15,3 +15,17 @@
 /contentModel.xml
 /projectSettingsUpdater.xml
 /.idea.RubberBank.iml
+# .NET build output
+bin/
+obj/
+
+# Rider / JetBrains & macOS
+.idea/
+.DS_Store
+
+# Local secrets & dev settings
+appsettings.Development.json
+.env
+*.local
+*.db
+Data/

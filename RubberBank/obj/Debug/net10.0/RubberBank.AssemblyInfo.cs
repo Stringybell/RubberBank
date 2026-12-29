@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("RubberBank")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+410105593caaf16516180e923b6c0724b248c983")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3c45600cebfb87ed6b527764c838056e59d31673")]
 [assembly: System.Reflection.AssemblyProductAttribute("RubberBank")]
 [assembly: System.Reflection.AssemblyTitleAttribute("RubberBank")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

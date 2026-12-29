@@ -1,4 +1,4 @@
-namespace RubberBank.inout;
+namespace RubberBank.Inout;
 
 public class Income
 {
