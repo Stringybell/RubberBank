@@ -1,3 +1,5 @@
+using Rubberbank.Services;
+
 namespace RubberBank.Services;
 
 using Telegram.Bot;
@@ -5,7 +7,7 @@ using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
 
-public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, RubberBankDatabaseHandler databaseHandler)
+public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, RubberBankDatabaseHandler databaseHandler, UserAuthorizationHandler auth)
 {
     public async Task HandleAsync(
         ITelegramBotClient bot,
@@ -15,7 +17,7 @@ public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, Rubb
     {
         if (msg.Text is null) return;
         long? SenderID = msg.From?.Id;
-        if (SenderID is null || ! await databaseHandler.UserAuthorization(SenderID.Value,mLvl: 4,dbType:RubberBankDatabaseType.Users, cancellationToken:cancellationToken)) 
+        if (SenderID is null || ! await auth.IsAuthorized(SenderID, cancellationToken: cancellationToken)) 
         {
             logger.LogWarning("Unauthorized access attempt from ID: {SenderId} in {Chat}", SenderID, msg.Chat);
             return; 
