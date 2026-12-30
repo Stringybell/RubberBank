@@ -11,30 +11,30 @@ public class RubberBankDatabaseHandler
 {
     
  
-    private readonly string _MotherDirectory;
+    private readonly string _motherDirectory;
     public RubberBankDatabaseHandler(string dbPath = "Data")
     {
 
-        _MotherDirectory = dbPath;
-        Directory.CreateDirectory(_MotherDirectory);
+        _motherDirectory = dbPath;
+        Directory.CreateDirectory(_motherDirectory);
     }
 
 
-    public SqliteConnection createConnection(RubberBankDatabaseType dbType)
+    private SqliteConnection CreateConnection(RubberBankDatabaseType dbType)
     {
-        var dbPath = Path.Combine(_MotherDirectory, $"{dbType}.db");
+        var dbPath = Path.Combine(_motherDirectory, $"{dbType}.db");
         return new SqliteConnection($"Data Source={dbPath};");
     }
 
 
     public async Task<bool> UserAuthorization(
-        long TelegramUserId,
+        long telegramUserId,
         int mLvl = 4,
         CancellationToken cancellationToken = default,
         RubberBankDatabaseType dbType = RubberBankDatabaseType.RubberBank
         )
     {
-        await using var connection = createConnection(dbType);
+        await using var connection = CreateConnection(dbType);
         await connection.OpenAsync(cancellationToken);
 
         await using var command = connection.CreateCommand();
@@ -42,10 +42,10 @@ public class RubberBankDatabaseHandler
                               SELECT 1
                               FROM AuthorizedUsers
                               WHERE TelegramUserId = @id
-                                AND AuthorizationLevel > @minLevel
+                              AND AuthorizationLevel >= @minLevel
                               LIMIT 1;
                               """;
-        command.Parameters.AddWithValue("@id", TelegramUserId);
+        command.Parameters.AddWithValue("@id", telegramUserId);
         command.Parameters.AddWithValue("@minLevel", mLvl);
 
         var result = await command.ExecuteScalarAsync(cancellationToken);
