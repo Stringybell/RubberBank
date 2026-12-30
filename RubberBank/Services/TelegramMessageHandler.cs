@@ -4,7 +4,8 @@ using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
-public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger)
+
+public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, RubberBankDatabaseHandler databaseHandler)
 {
     public async Task HandleAsync(
         ITelegramBotClient bot,
@@ -13,6 +14,14 @@ public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger)
         CancellationToken cancellationToken)
     {
         if (msg.Text is null) return;
+        long? SenderID = msg.From?.Id;
+        if (SenderID is null || ! await databaseHandler.UserAuthorization(SenderID.Value,mLvl: 4,dbType:RubberBankDatabaseType.Users, cancellationToken:cancellationToken)) 
+        {
+            logger.LogWarning("Unauthorized access attempt from ID: {SenderId} in {Chat}", SenderID, msg.Chat);
+            return; 
+        }
+        await bot.SendMessage(msg.Chat, $"User {SenderID} Authorized", cancellationToken: cancellationToken);
+        
 
         logger.LogInformation("Received {type} '{text}' in {chat}", type, msg.Text, msg.Chat);
         // Commands Logic
@@ -26,4 +35,5 @@ public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger)
 
         await bot.SendMessage(msg.Chat, reply, cancellationToken: cancellationToken);
     }
+    
 }

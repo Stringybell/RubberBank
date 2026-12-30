@@ -1,6 +1,6 @@
 namespace RubberBank;
 
-using RubberBank.Services;
+using Services;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
