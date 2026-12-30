@@ -1,7 +1,5 @@
-using System.Data;
-using RubberBank.Services;
 
-namespace Rubberbank.Services;
+namespace RubberBank.Services;
 
 public class UserAuthorizationHandler (ILogger<TelegramMessageHandler> logger,RubberBankDatabaseHandler databaseHandler)
 {
