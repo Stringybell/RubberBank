@@ -1,5 +1,5 @@
-
 namespace RubberBank.Services;
+using Types;
 
 public class UserAuthorizationHandler (ILogger<TelegramMessageHandler> logger,RubberBankDatabaseHandler databaseHandler)
 {

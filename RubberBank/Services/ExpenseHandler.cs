@@ -1,7 +1,6 @@
-using Telegram.Bot.Types;
-
 namespace RubberBank.Services;
-using Inout;
+using Types;
+
 public class ExpenseHandler(ILogger<TelegramMessageHandler> logger, RubberBankDatabaseHandler databaseHandler)
 {
     public async Task<(bool Success, string Message)> AddExpenseAsync(

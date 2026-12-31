@@ -1,4 +1,4 @@
-namespace RubberBank.Inout;
+namespace RubberBank.Types;
 // The following list is used to fix the types of different Incomes
 public enum IncomeType
 {
