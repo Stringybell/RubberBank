@@ -1,11 +1,11 @@
 namespace RubberBank.Services;
-
+using Inout;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
 
-public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, RubberBankDatabaseHandler databaseHandler, UserAuthorizationHandler auth)
+public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, RubberBankDatabaseHandler databaseHandler, UserAuthorizationHandler auth, ExpenseHandler expenseHandler)
 {
     public async Task HandleAsync(
         ITelegramBotClient bot,
@@ -32,6 +32,20 @@ public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, Rubb
             "/spesa" => "Spesa",
             _ => $"{msg.From} said: {msg.Text}"
         };
+        if (msg.Text.StartsWith("-"))
+        {
+            var messageamount = int.Parse(msg.Text.Substring(1));
+            var (_, message) = await expenseHandler.AddExpenseAsync(
+                dbType: RubberBankDatabaseType.Expenses,
+                expenseId: msg.MessageId,
+                date: DateTime.Now,
+                amount: messageamount ,
+                type: ExpenseType.Food,
+                description: "Spesa",
+                cancellationToken: cancellationToken);
+            logger.LogInformation("Added expense");
+            reply = message;
+        }
 
         await bot.SendMessage(msg.Chat, reply, cancellationToken: cancellationToken);
     }

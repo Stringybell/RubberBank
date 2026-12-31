@@ -1,11 +1,16 @@
+using RubberBank.Inout;
+using Telegram.Bot.Types;
+
 namespace RubberBank.Services;
 
 using Microsoft.Data.Sqlite;
 
 public enum RubberBankDatabaseType
 {
+    Default,
     Users,
-    RubberBank
+    Expenses,
+    RubberBank,
 }
 public class RubberBankDatabaseHandler
 {
@@ -29,9 +34,9 @@ public class RubberBankDatabaseHandler
 
     public async Task<bool> UserAuthorization(
         long telegramUserId,
-        int mLvl = 4,
+        int mLvl,
         CancellationToken cancellationToken = default,
-        RubberBankDatabaseType dbType = RubberBankDatabaseType.RubberBank
+        RubberBankDatabaseType dbType = RubberBankDatabaseType.Default
         )
     {
         await using var connection = CreateConnection(dbType);
@@ -51,4 +56,43 @@ public class RubberBankDatabaseHandler
         var result = await command.ExecuteScalarAsync(cancellationToken);
         return result is not null;
     }
+
+    public async Task<bool> AddExpenses(
+        long ExpenseID,
+        DateTime Date,
+        int Amount,
+        ExpenseType Type, 
+        string Description,
+        RubberBankDatabaseType dbType = RubberBankDatabaseType.Default,
+        CancellationToken cancellationToken = default
+        
+        )
+    {
+        await using var connection = CreateConnection(dbType);
+        await connection.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = 
+                              """
+                              CREATE TABLE IF NOT EXISTS Expenses (
+                                  ExpenseId INTEGER PRIMARY KEY,
+                                  Date INTEGER NOT NULL,
+                                  Amount INTEGER NOT NULL,
+                                  Type TEXT NOT NULL,
+                                  Description TEXT NOT NULL
+                              );
+                              
+                              INSERT INTO Expenses (ExpenseId, Date, Amount, Type, Description)
+                              VALUES (@id, @date, @amount, @type, @description);
+                              """
+                              ;
+        command.Parameters.AddWithValue("@id", ExpenseID);
+        command.Parameters.AddWithValue("@date", Date);
+        command.Parameters.AddWithValue("@amount", Amount);
+        command.Parameters.AddWithValue("@type", Type.ToString());
+        command.Parameters.AddWithValue("@description", Description);
+        var result = await command.ExecuteNonQueryAsync(cancellationToken);
+        return result > 0;
+    }
+    
+    
 }
