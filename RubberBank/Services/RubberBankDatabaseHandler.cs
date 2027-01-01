@@ -7,8 +7,6 @@ public enum RubberBankDatabaseType
 {
     Default,
     Users,
-    Expenses,
-    Incomes,
     RubberBank,
 }
 public class RubberBankDatabaseHandler
@@ -23,14 +21,19 @@ public class RubberBankDatabaseHandler
         Directory.CreateDirectory(_motherDirectory);
     }
 
-
+    //Creates an SQLiteConnection using dbType
     private SqliteConnection CreateConnection(RubberBankDatabaseType dbType)
     {
         var dbPath = Path.Combine(_motherDirectory, $"{dbType}.db");
         return new SqliteConnection($"Data Source={dbPath};");
     }
-
-
+    //Creates an SQLiteConnection using UserID
+    private SqliteConnection TelegramConnection(long? telegramUserId)
+    {
+        var telegramIdPath = Path.Combine(_motherDirectory, $"{telegramUserId}.db");
+        return new SqliteConnection($"Data Source={telegramIdPath};");
+    }
+    //Calls CreateConnection and DbTypes list to connect to User.db and verify the authorization lvl
     public async Task<bool> UserAuthorization(
         long telegramUserId,
         int mLvl,
@@ -55,19 +58,20 @@ public class RubberBankDatabaseHandler
         var result = await command.ExecuteScalarAsync(cancellationToken);
         return result is not null;
     }
-
+    //Calls TelegramConnection to add an expense in the {SenderID}.db
     public async Task<bool> AddExpenses(
+        
         long ExpenseID,
         DateTime Date,
         decimal Amount,
         ExpenseType Type, 
         string Description,
-        RubberBankDatabaseType dbType = RubberBankDatabaseType.Default,
+        long? UserId,
         CancellationToken cancellationToken = default
         
         )
     {
-        await using var connection = CreateConnection(dbType);
+        await using var connection = TelegramConnection(UserId);
         await connection.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
         command.CommandText = 
@@ -92,18 +96,20 @@ public class RubberBankDatabaseHandler
         var result = await command.ExecuteNonQueryAsync(cancellationToken);
         return result > 0;
     }
+    //Calls TelegramConnection to add an income in the {SenderID}.db
     public async Task<bool> AddIncomes(
+        
         long IncomeID,
         DateTime Date,
         decimal Amount,
         ExpenseType Type, 
         string Description,
-        RubberBankDatabaseType dbType = RubberBankDatabaseType.Default,
+        long? UserId,
         CancellationToken cancellationToken = default
         
     )
     {
-        await using var connection = CreateConnection(dbType);
+        await using var connection = TelegramConnection(UserId);
         await connection.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
         command.CommandText = 

@@ -9,6 +9,7 @@ public class ExpenseHandler(ILogger<TelegramMessageHandler> logger, RubberBankDa
         decimal amount,
         ExpenseType type,
         string description,
+        long? userId,
         RubberBankDatabaseType dbType = RubberBankDatabaseType.Expenses,
         CancellationToken cancellationToken = default)
     {
@@ -29,7 +30,7 @@ public class ExpenseHandler(ILogger<TelegramMessageHandler> logger, RubberBankDa
             amount,
             type,
             description.Trim(),
-            dbType,
+            userId,
             cancellationToken);
         if (!newExpense) return (false, "Could not save the expense.");
         

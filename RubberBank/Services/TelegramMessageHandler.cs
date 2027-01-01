@@ -48,7 +48,7 @@ public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, Rubb
             var descriptionGet = telegramMsg.Length >= 3 ? string.Join(' ',telegramMsg[2..] ): "No description";
             
             var (_, message) = await expenseHandler.AddExpenseAsync(
-                dbType: RubberBankDatabaseType.Expenses,
+                userId: SenderID,
                 expenseId: msg.MessageId,
                 date: DateTime.Now,
                 amount: amountMessage ,
@@ -73,7 +73,7 @@ public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, Rubb
             var descriptionGet = telegramMsg.Length >= 3 ? string.Join(' ',telegramMsg[2..] ): "No description";
             
             var (_, message) = await incomeHandler.AddIncomeAsync(
-                dbType: RubberBankDatabaseType.Incomes,
+                userId: SenderID,
                 incomeId: msg.MessageId,
                 date: DateTime.Now,
                 amount: amountMessage ,
