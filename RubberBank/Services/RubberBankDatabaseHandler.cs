@@ -8,6 +8,7 @@ public enum RubberBankDatabaseType
     Default,
     Users,
     Expenses,
+    Incomes,
     RubberBank,
 }
 public class RubberBankDatabaseHandler
@@ -58,7 +59,7 @@ public class RubberBankDatabaseHandler
     public async Task<bool> AddExpenses(
         long ExpenseID,
         DateTime Date,
-        int Amount,
+        decimal Amount,
         ExpenseType Type, 
         string Description,
         RubberBankDatabaseType dbType = RubberBankDatabaseType.Default,
@@ -91,6 +92,41 @@ public class RubberBankDatabaseHandler
         var result = await command.ExecuteNonQueryAsync(cancellationToken);
         return result > 0;
     }
-    
+    public async Task<bool> AddIncomes(
+        long IncomeID,
+        DateTime Date,
+        decimal Amount,
+        ExpenseType Type, 
+        string Description,
+        RubberBankDatabaseType dbType = RubberBankDatabaseType.Default,
+        CancellationToken cancellationToken = default
+        
+    )
+    {
+        await using var connection = CreateConnection(dbType);
+        await connection.OpenAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandText = 
+            """
+            CREATE TABLE IF NOT EXISTS Incomes (
+                IncomeID INTEGER PRIMARY KEY,
+                Date INTEGER NOT NULL,
+                Amount INTEGER NOT NULL,
+                Type TEXT NOT NULL,
+                Description TEXT NOT NULL
+            );
+
+            INSERT INTO Incomes (IncomeID, Date, Amount, Type, Description)
+            VALUES (@id, @date, @amount, @type, @description);
+            """
+            ;
+        command.Parameters.AddWithValue("@id", IncomeID);
+        command.Parameters.AddWithValue("@date", Date);
+        command.Parameters.AddWithValue("@amount", Amount);
+        command.Parameters.AddWithValue("@type", Type.ToString());
+        command.Parameters.AddWithValue("@description", Description);
+        var result = await command.ExecuteNonQueryAsync(cancellationToken);
+        return result > 0;
+    }
     
 }

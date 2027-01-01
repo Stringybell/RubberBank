@@ -6,7 +6,7 @@ public class ExpenseHandler(ILogger<TelegramMessageHandler> logger, RubberBankDa
     public async Task<(bool Success, string Message)> AddExpenseAsync(
         long expenseId,
         DateTime date,
-        int amount,
+        decimal amount,
         ExpenseType type,
         string description,
         RubberBankDatabaseType dbType = RubberBankDatabaseType.Expenses,
