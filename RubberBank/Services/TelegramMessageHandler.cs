@@ -6,7 +6,7 @@ using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 
 
-public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, RubberBankDatabaseHandler databaseHandler, UserAuthorizationHandler auth, ExpenseHandler expenseHandler, IncomeHandler incomeHandler)
+public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, UserAuthorizationHandler auth, ExpenseHandler expenseHandler, IncomeHandler incomeHandler)
 {
     public async Task HandleAsync(
         ITelegramBotClient bot,
@@ -15,15 +15,16 @@ public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, Rubb
         CancellationToken cancellationToken)
     {
         if (msg.Text is null) return;
-        long? SenderID = msg.From?.Id;
-        if (SenderID is null || ! await auth.IsAuthorized(SenderID, cancellationToken: cancellationToken)) 
+        long? senderId = msg.From?.Id;
+        
+        
+        if (senderId is null || ! await auth.IsAuthorized(senderId, cancellationToken: cancellationToken)) 
         {
-            logger.LogWarning("Unauthorized access attempt from ID: {SenderId} in {Chat}", SenderID, msg.Chat);
+            logger.LogWarning("Unauthorized access attempt from ID: {SenderId} in {Chat}", senderId, msg.Chat);
             return; 
         }
-        await bot.SendMessage(msg.Chat, $"User {SenderID} Authorized", cancellationToken: cancellationToken);
+        await bot.SendMessage(msg.Chat, $"User {senderId} Authorized", cancellationToken: cancellationToken);
         
-
         logger.LogInformation("Received {type} '{text}' in {chat}", type, msg.Text, msg.Chat);
         // Commands Logic
         var reply = msg.Text switch
@@ -36,7 +37,6 @@ public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, Rubb
         if (msg.Text.StartsWith("-"))
         {
             
-            
             var telegramMsg = msg.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             // If TelegramMsg is longer than 2 segments get the second as type, otherwise use type : Other
             var typeGet = telegramMsg.Length >= 2 ? telegramMsg[1] : "Other";
@@ -48,7 +48,7 @@ public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, Rubb
             var descriptionGet = telegramMsg.Length >= 3 ? string.Join(' ',telegramMsg[2..] ): "No description";
             
             var (_, message) = await expenseHandler.AddExpenseAsync(
-                userId: SenderID,
+                userId: senderId,
                 expenseId: msg.MessageId,
                 date: DateTime.Now,
                 amount: amountMessage ,
@@ -61,7 +61,6 @@ public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, Rubb
         if (msg.Text.StartsWith("+"))
         {
             
-            
             var telegramMsg = msg.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             // If TelegramMsg is longer than 2 segments get the second as type, otherwise use type : Other
             var typeGet = telegramMsg.Length >= 2 ? telegramMsg[1] : "Other";
@@ -73,7 +72,7 @@ public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, Rubb
             var descriptionGet = telegramMsg.Length >= 3 ? string.Join(' ',telegramMsg[2..] ): "No description";
             
             var (_, message) = await incomeHandler.AddIncomeAsync(
-                userId: SenderID,
+                userId: senderId,
                 incomeId: msg.MessageId,
                 date: DateTime.Now,
                 amount: amountMessage ,
@@ -83,8 +82,6 @@ public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, Rubb
             logger.LogInformation("Added Income");
             reply = message;
         }
-
         await bot.SendMessage(msg.Chat, reply, cancellationToken: cancellationToken);
     }
-    
 }

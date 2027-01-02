@@ -1,7 +1,7 @@
 namespace RubberBank.Services;
 using Types;
 
-public class ExpenseHandler(ILogger<TelegramMessageHandler> logger, RubberBankDatabaseHandler databaseHandler)
+public class ExpenseHandler(ILogger<ExpenseHandler> logger, RubberBankDatabaseHandler databaseHandler)
 {
     public async Task<(bool Success, string Message)> AddExpenseAsync(
         long expenseId,
@@ -10,7 +10,6 @@ public class ExpenseHandler(ILogger<TelegramMessageHandler> logger, RubberBankDa
         ExpenseType type,
         string description,
         long? userId,
-        RubberBankDatabaseType dbType = RubberBankDatabaseType.Expenses,
         CancellationToken cancellationToken = default)
     {
         if (amount <= 0)
@@ -25,10 +24,10 @@ public class ExpenseHandler(ILogger<TelegramMessageHandler> logger, RubberBankDa
             return (false, $"Invalid description ({description}) must not be empty");
         }
 
-        var newExpense = await databaseHandler.AddExpenses(expenseId,
+        var newExpense = await databaseHandler.AddExpense(expenseId,
             date,
             amount,
-            type,
+            type.ToString(),
             description.Trim(),
             userId,
             cancellationToken);

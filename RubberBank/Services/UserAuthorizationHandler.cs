@@ -1,26 +1,25 @@
 namespace RubberBank.Services;
-using Types;
 
-public class UserAuthorizationHandler (ILogger<TelegramMessageHandler> logger,RubberBankDatabaseHandler databaseHandler)
+public class UserAuthorizationHandler (ILogger<UserAuthorizationHandler> logger,RubberBankDatabaseHandler databaseHandler)
 {
     public async Task<bool> IsAuthorized(
-        long? TelegramUserID,
+        long? telegramUserId,
         int mLvl = 4,
         CancellationToken cancellationToken = default )
     {
-        if (TelegramUserID is null)
+        if (telegramUserId is null)
         {
             logger.LogError("TelegramUserID is null");
             return false;
         }
         var authorized = await databaseHandler.UserAuthorization( 
-            TelegramUserID.Value, mLvl: 4,dbType: RubberBankDatabaseType.Users, cancellationToken: cancellationToken
+            telegramUserId.Value ,mLvl: 4,dbType: RubberBankDatabaseType.Users, cancellationToken: cancellationToken
             ) ;
 
         if (!authorized)
         {
             logger.LogWarning("Unauthorized access attempt from ID: {UserId} (required level >= {mLvl})",
-                TelegramUserID.Value, mLvl);
+                telegramUserId.Value, mLvl);
         }
         return authorized;
     }

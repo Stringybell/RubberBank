@@ -1,5 +1,4 @@
 namespace RubberBank.Services;
-using Types;
 
 using Microsoft.Data.Sqlite;
 
@@ -11,12 +10,10 @@ public enum RubberBankDatabaseType
 }
 public class RubberBankDatabaseHandler
 {
-    
- 
+
     private readonly string _motherDirectory;
     public RubberBankDatabaseHandler(string dbPath = "Data")
     {
-
         _motherDirectory = dbPath;
         Directory.CreateDirectory(_motherDirectory);
     }
@@ -54,85 +51,51 @@ public class RubberBankDatabaseHandler
                               """;
         command.Parameters.AddWithValue("@id", telegramUserId);
         command.Parameters.AddWithValue("@minLevel", mLvl);
-
+        
         var result = await command.ExecuteScalarAsync(cancellationToken);
         return result is not null;
     }
-    //Calls TelegramConnection to add an expense in the {SenderID}.db
-    public async Task<bool> AddExpenses(
-        
-        long ExpenseID,
-        DateTime Date,
-        decimal Amount,
-        ExpenseType Type, 
-        string Description,
-        long? UserId,
-        CancellationToken cancellationToken = default
-        
+    
+    public Task<bool> AddExpense(long entryId,DateTime date, decimal amount, string category, string description, long? userId, CancellationToken cancellationToken = default)
+        => AddEntry("Expenses",entryId,date, amount, category, description, userId, cancellationToken);
+    public Task<bool> AddIncome(long entryId,DateTime date, decimal amount, string category, string description, long? userId, CancellationToken cancellationToken = default)
+        => AddEntry("Income",entryId,date, amount, category, description, userId, cancellationToken);
+    
+    public async Task<bool> AddEntry(
+        string entryType,
+        long entryId,
+        DateTime date,
+        decimal amount, 
+        string category, 
+        string description, 
+        long? userId, 
+        CancellationToken cancellationToken
         )
     {
-        await using var connection = TelegramConnection(UserId);
+        await using var connection = TelegramConnection(userId);
         await connection.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
-        command.CommandText = 
-                              """
-                              CREATE TABLE IF NOT EXISTS Expenses (
-                                  ExpenseId INTEGER PRIMARY KEY,
-                                  Date INTEGER NOT NULL,
-                                  Amount INTEGER NOT NULL,
-                                  Type TEXT NOT NULL,
-                                  Description TEXT NOT NULL
-                              );
-                              
-                              INSERT INTO Expenses (ExpenseId, Date, Amount, Type, Description)
-                              VALUES (@id, @date, @amount, @type, @description);
-                              """
-                              ;
-        command.Parameters.AddWithValue("@id", ExpenseID);
-        command.Parameters.AddWithValue("@date", Date);
-        command.Parameters.AddWithValue("@amount", Amount);
-        command.Parameters.AddWithValue("@type", Type.ToString());
-        command.Parameters.AddWithValue("@description", Description);
-        var result = await command.ExecuteNonQueryAsync(cancellationToken);
-        return result > 0;
-    }
-    //Calls TelegramConnection to add an income in the {SenderID}.db
-    public async Task<bool> AddIncomes(
-        
-        long IncomeID,
-        DateTime Date,
-        decimal Amount,
-        ExpenseType Type, 
-        string Description,
-        long? UserId,
-        CancellationToken cancellationToken = default
-        
-    )
-    {
-        await using var connection = TelegramConnection(UserId);
-        await connection.OpenAsync(cancellationToken);
-        await using var command = connection.CreateCommand();
-        command.CommandText = 
-            """
-            CREATE TABLE IF NOT EXISTS Incomes (
-                IncomeID INTEGER PRIMARY KEY,
-                Date INTEGER NOT NULL,
-                Amount INTEGER NOT NULL,
-                Type TEXT NOT NULL,
-                Description TEXT NOT NULL
-            );
+        command.CommandText = $"""
+                               CREATE TABLE IF NOT EXISTS {entryType} (
+                                   EntryId INTEGER PRIMARY KEY,
+                                   Date TEXT NOT NULL,
+                                   Amount NUMERIC NOT NULL,
+                                   Type TEXT NOT NULL,
+                                   Description TEXT NOT NULL
+                               );
 
-            INSERT INTO Incomes (IncomeID, Date, Amount, Type, Description)
-            VALUES (@id, @date, @amount, @type, @description);
-            """
-            ;
-        command.Parameters.AddWithValue("@id", IncomeID);
-        command.Parameters.AddWithValue("@date", Date);
-        command.Parameters.AddWithValue("@amount", Amount);
-        command.Parameters.AddWithValue("@type", Type.ToString());
-        command.Parameters.AddWithValue("@description", Description);
+                               INSERT INTO {entryType} (EntryId, Date, Amount, Type, Description)
+                               VALUES (@id, @date, @amount, @type, @description);
+                               """;
+
+        command.Parameters.AddWithValue("@id", entryId);
+        command.Parameters.AddWithValue("@date", date);
+        command.Parameters.AddWithValue("@amount", amount);
+        command.Parameters.AddWithValue("@type", category);
+        command.Parameters.AddWithValue("@description", description);
+
+
         var result = await command.ExecuteNonQueryAsync(cancellationToken);
         return result > 0;
     }
-    
 }

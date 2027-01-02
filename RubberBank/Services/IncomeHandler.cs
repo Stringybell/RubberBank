@@ -1,7 +1,7 @@
 namespace RubberBank.Services;
 using Types;
 
-public class IncomeHandler(ILogger<TelegramMessageHandler> logger, RubberBankDatabaseHandler databaseHandler)
+public class IncomeHandler(ILogger<IncomeHandler> logger, RubberBankDatabaseHandler databaseHandler)
 {
     public async Task<(bool Success, string Message)> AddIncomeAsync(
         long incomeId,
@@ -10,7 +10,6 @@ public class IncomeHandler(ILogger<TelegramMessageHandler> logger, RubberBankDat
         ExpenseType type,
         string description,
         long? userId,
-        RubberBankDatabaseType dbType = RubberBankDatabaseType.Incomes,
         CancellationToken cancellationToken = default)
     {
         if (amount <= 0)
@@ -25,10 +24,10 @@ public class IncomeHandler(ILogger<TelegramMessageHandler> logger, RubberBankDat
             return (false, $"Invalid description ({description}) must not be empty");
         }
 
-        var newExpense = await databaseHandler.AddIncomes(incomeId,
+        var newExpense = await databaseHandler.AddIncome(incomeId,
             date,
             amount,
-            type,
+            type.ToString(),
             description.Trim(),
             userId,
             cancellationToken);
