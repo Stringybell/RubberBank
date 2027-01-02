@@ -1,3 +1,5 @@
+using System.Diagnostics.Eventing.Reader;
+
 namespace RubberBank.Services;
 using Types;
 
@@ -34,54 +36,58 @@ public class TelegramMessageHandler(ILogger<TelegramMessageHandler> logger, User
             "/spesa" => "Spesa",
             _ => $"{msg.From} said: {msg.Text}"
         };
-        if (msg.Text.StartsWith("-"))
+        if (msg.Text.StartsWith("-") || msg.Text.StartsWith("+"))
         {
-            
-            var telegramMsg = msg.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            // If TelegramMsg is longer than 2 segments get the second as type, otherwise use type : Other
-            var typeGet = telegramMsg.Length >= 2 ? telegramMsg[1] : "Other";
-            // Parses amount as decimal from Telegram Message after the "-"
-            var amountMessage = decimal.Parse(telegramMsg[0].Substring(1));
-            //Parses as Enum the typeGet otherwise, if it exists it's used otherwise it uses Other as default
-            var parseType = Enum.TryParse<ExpenseType>(typeGet, ignoreCase: true, out var parsed) ? parsed : ExpenseType.Other;
-            //Merges the single splits after the Type into a string
-            var descriptionGet = telegramMsg.Length >= 3 ? string.Join(' ',telegramMsg[2..] ): "No description";
-            
-            var (_, message) = await expenseHandler.AddExpenseAsync(
-                userId: senderId,
-                expenseId: msg.MessageId,
-                date: DateTime.Now,
-                amount: amountMessage ,
-                type: parseType,
-                description: descriptionGet,
-                cancellationToken: cancellationToken);
-            logger.LogInformation("Added expense");
-            reply = message;
+            reply = await TransactionHandler(msg, senderId.Value, cancellationToken);
         }
-        if (msg.Text.StartsWith("+"))
-        {
-            
-            var telegramMsg = msg.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-            // If TelegramMsg is longer than 2 segments get the second as type, otherwise use type : Other
-            var typeGet = telegramMsg.Length >= 2 ? telegramMsg[1] : "Other";
-            // Parses amount as decimal from Telegram Message after the "-"
-            var amountMessage = decimal.Parse(telegramMsg[0].Substring(1));
-            //Parses as Enum the typeGet otherwise, if it exists it's used otherwise it uses Other as default
-            var parseType = Enum.TryParse<ExpenseType>(typeGet, ignoreCase: true, out var parsed) ? parsed : ExpenseType.Other;
-            //Merges the single splits after the Type into a string
-            var descriptionGet = telegramMsg.Length >= 3 ? string.Join(' ',telegramMsg[2..] ): "No description";
-            
-            var (_, message) = await incomeHandler.AddIncomeAsync(
-                userId: senderId,
-                incomeId: msg.MessageId,
-                date: DateTime.Now,
-                amount: amountMessage ,
-                type: parseType,
-                description: descriptionGet,
-                cancellationToken: cancellationToken);
-            logger.LogInformation("Added Income");
-            reply = message;
-        }
+        
         await bot.SendMessage(msg.Chat, reply, cancellationToken: cancellationToken);
+    }
+
+    private async Task<string> TransactionHandler(
+        Message msg,
+        long senderId,
+        CancellationToken cancellationToken
+    )
+    {
+            var isExpense = msg.Text.StartsWith("-");
+            var telegramMsg = msg.Text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            // If TelegramMsg is longer than 2 segments get the second as type, otherwise use type : Other
+            var typeGet = telegramMsg.Length >= 2 ? telegramMsg[1] : "Other";
+            // Parses amount as decimal from Telegram Message after the "-"
+            var amountMessage = decimal.Parse(telegramMsg[0].Substring(1));
+            //Parses as Enum the typeGet otherwise, if it exists it's used otherwise it uses Other as default
+            var parseType = Enum.TryParse<ExpenseType>(typeGet, ignoreCase: true, out var parsed)
+                ? parsed
+                : ExpenseType.Other;
+            //Merges the single splits after the Type into a string
+            var descriptionGet = telegramMsg.Length >= 3 ? string.Join(' ', telegramMsg[2..]) : "No description";
+            if (isExpense)
+            {
+                var (_, message) = await expenseHandler.AddExpenseAsync(
+                    userId: senderId,
+                    expenseId: msg.MessageId,
+                    date: DateTime.Now,
+                    amount: amountMessage,
+                    type: parseType,
+                    description: descriptionGet,
+                    cancellationToken: cancellationToken);
+
+                logger.LogInformation("Added expense");
+                return message;
+            }
+            else
+            {
+                var (_, message) = await incomeHandler.AddIncomeAsync(
+                    userId: senderId,
+                    incomeId: msg.MessageId,
+                    date: DateTime.Now,
+                    amount: amountMessage,
+                    type: parseType,
+                    description: descriptionGet,
+                    cancellationToken: cancellationToken);
+                logger.LogInformation("Added Income");
+                return message;
+            }
     }
 }
